@@ -1,52 +1,276 @@
 <!doctype html>
-<html lang="ar" dir="rtl">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>SAD QBank — Test</title>
-    <style>
-      body {
-        margin: 0;
-        min-height: 100vh;
-        display: grid;
-        place-items: center;
-        font-family: system-ui, sans-serif;
-        background: #13121e;
-        color: #ffffff;
-        text-align: center;
-        padding: 1rem;
-      }
-      .card {
-        padding: 2rem;
-        border-radius: 16px;
-        background: #1c1a2e;
-        border: 1px solid #2e2a4a;
-        max-width: 420px;
-        width: 100%;
-      }
-      .status {
-        margin-top: 1.5rem;
-        padding: 0.75rem 1rem;
-        border-radius: 10px;
-        background: #1b4b9c;
-        font-size: 0.9rem;
-        font-weight: 600;
-      }
-    </style>
-  </head>
-  <body>
-    <div class="card">
-      <h1>اختبار بنك أسئلة SAD</h1>
-      <p>لو شايف الصفحة دي على الموبايل، يبقى الرفع اشتغل تمام.</p>
-      <div class="status" id="statusBar">JS: Inactive ✗</div>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#13121E">
+  <meta name="color-scheme" content="dark">
+  <title>SAD QBank — System Analysis &amp; Design</title>
+  <meta name="description" content="Interactive study bank for System Analysis and Design.">
+  <meta property="og:title" content="SAD QBank">
+  <meta property="og:description" content="178 System Analysis &amp; Design questions, one at a time.">
+  <meta property="og:url" content="https://hazemadel-dev.github.io/sad_qbank/">
+  <meta property="og:type" content="website">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body data-mode="practice">
+
+<!-- Icon sprite -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-stats" viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M8 8l4-4 4 4M5 12v8h14v-8"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4h13l-3 4 3 4H5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></symbol>
+  <symbol id="i-cross" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+</svg>
+
+<div id="app">
+
+  <header class="topbar">
+    <div class="topbar__row">
+      <div class="brand">
+        <span class="brand__mark">SAD<b>QBank</b></span>
+        <span class="mode-pill" id="mode-pill">Practice</span>
+      </div>
+      <nav class="topbar__actions" aria-label="Panels">
+        <button type="button" class="icon-btn" id="btn-stats" data-open="sheet-stats" aria-label="Stats" aria-haspopup="dialog"><svg class="icon"><use href="#i-stats"/></svg></button>
+        <button type="button" class="icon-btn" id="btn-filters" data-open="sheet-filters" aria-label="Filters and mode" aria-haspopup="dialog"><svg class="icon"><use href="#i-filter"/></svg></button>
+        <button type="button" class="icon-btn" id="btn-grid" data-open="sheet-grid" aria-label="Jump grid" aria-haspopup="dialog"><svg class="icon"><use href="#i-grid"/></svg></button>
+      </nav>
     </div>
-    <script>
-      const proto =
-        location.protocol === "https:"
-          ? "HTTPS (Live Link)"
-          : location.protocol;
-      document.getElementById("statusBar").textContent =
-        `JS: Active ✓ | ${proto}`;
-    </script>
-  </body>
+    <!-- app.js sets --w (0–100%) on each segment -->
+    <div class="progress" id="progress" role="progressbar" aria-label="Session progress" aria-valuemin="0" aria-valuemax="178" aria-valuenow="14">
+      <span class="progress__seg progress__seg--correct" id="progress-correct" style="--w:5%"></span>
+      <span class="progress__seg progress__seg--wrong" id="progress-wrong" style="--w:2%"></span>
+      <span class="progress__seg progress__seg--done" id="progress-done" style="--w:4%"></span>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+
+    <div id="view-question">
+      <!-- STATIC PREVIEW: placeholder content only. app.js overwrites every [data-slot]. -->
+      <article class="question-card" id="question-card" data-preview data-type="mcq" data-result="wrong" aria-labelledby="q-stem">
+
+        <div class="meta">
+          <span class="meta__id" data-slot="id">#000</span>
+          <span class="pill pill--topic" data-slot="topic">Ch 0: Preview Topic</span>
+          <span class="pill pill--type" data-slot="type">MCQ</span>
+          <span class="dots" data-slot="difficulty" data-level="2" role="img" aria-label="Difficulty 2 of 3"><i></i><i></i><i></i></span>
+          <span class="meta__tools">
+            <button type="button" class="note-chip" id="btn-note" aria-expanded="false" aria-controls="note-callout">Note</button>
+            <button type="button" class="icon-btn icon-btn--sm" id="btn-share" aria-label="Share question"><svg class="icon"><use href="#i-share"/></svg></button>
+            <button type="button" class="icon-btn icon-btn--sm js-flag" id="btn-flag-card" aria-label="Flag question" aria-pressed="false"><svg class="icon"><use href="#i-flag"/></svg></button>
+          </span>
+        </div>
+
+        <aside class="note-callout" id="note-callout" dir="auto" data-slot="review_flag" hidden>Reviewer note appears here.</aside>
+
+        <h1 class="stem" id="q-stem" dir="auto" data-slot="q">Preview layout: a question stem sits here and wraps comfortably across two or three lines. Which option is shown as correct?</h1>
+
+        <!-- Option zone (mcq / tf). data-state: default | selected | correct | wrong | dimmed -->
+        <div class="options" id="option-zone" role="group" aria-label="Answer options">
+          <button type="button" class="option" data-index="0" data-state="wrong" aria-pressed="true">
+            <span class="option__badge">A</span><span class="option__text" dir="auto">A selected answer that turned out wrong</span>
+            <span class="option__mark"><svg class="icon icon--check"><use href="#i-check"/></svg><svg class="icon icon--cross"><use href="#i-cross"/></svg><span class="sr-only option__status">Your answer, incorrect</span></span>
+          </button>
+          <button type="button" class="option" data-index="1" data-state="correct" aria-pressed="false">
+            <span class="option__badge">B</span><span class="option__text" dir="auto">The correct answer</span>
+            <span class="option__mark"><svg class="icon icon--check"><use href="#i-check"/></svg><svg class="icon icon--cross"><use href="#i-cross"/></svg><span class="sr-only option__status">Correct answer</span></span>
+          </button>
+          <button type="button" class="option" data-index="2" data-state="dimmed" aria-pressed="false">
+            <span class="option__badge">C</span><span class="option__text" dir="auto">Another option, dimmed after answering</span>
+            <span class="option__mark"><svg class="icon icon--check"><use href="#i-check"/></svg><svg class="icon icon--cross"><use href="#i-cross"/></svg><span class="sr-only option__status"></span></span>
+          </button>
+          <button type="button" class="option" data-index="3" data-state="dimmed" aria-pressed="false">
+            <span class="option__badge">D</span><span class="option__text" dir="auto">خيار تجريبي بالعربي للتأكد من الاتجاه</span>
+            <span class="option__mark"><svg class="icon icon--check"><use href="#i-check"/></svg><svg class="icon icon--cross"><use href="#i-cross"/></svg><span class="sr-only option__status"></span></span>
+          </button>
+        </div>
+
+        <!-- Written / flashcard zone (short_answer / essay / numerical / multi_part) -->
+        <div class="written" id="written-zone" hidden>
+          <details class="scratchpad" id="scratchpad">
+            <summary>Scratchpad <span>optional</span></summary>
+            <label class="sr-only" for="scratch-input">Your draft answer</label>
+            <textarea id="scratch-input" rows="4" dir="auto" placeholder="Draft your answer before revealing…"></textarea>
+          </details>
+          <button type="button" class="btn btn--warm btn--block" id="btn-reveal">Reveal Answer</button>
+          <div class="revealed" id="revealed" hidden>
+            <section class="model-answer" id="model-answer" hidden>
+              <h2 class="label">Model Answer</h2>
+              <p dir="auto" data-slot="model_answer"></p>
+            </section>
+            <div class="self-grade" role="group" aria-label="Grade yourself">
+              <button type="button" class="btn btn--got" id="btn-got" aria-pressed="false"><svg class="icon"><use href="#i-check"/></svg>Got it</button>
+              <button type="button" class="btn btn--again" id="btn-again" aria-pressed="false"><svg class="icon"><use href="#i-cross"/></svg>Review again</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Feedback drawer: toggle data-open -->
+        <div class="feedback" id="feedback" data-open="true" aria-live="polite">
+          <div class="feedback__inner">
+            <section class="why">
+              <h2 class="label">Why</h2>
+              <p dir="auto" data-slot="why">The explanation goes here, on a darker inset so it reads as separate from the options.</p>
+            </section>
+            <section class="basmaga" dir="rtl" lang="ar">
+              <h2 class="label">بصمجة</h2>
+              <p dir="auto" data-slot="basmaga">هنا الجملة اللي هتثبّت المعلومة في دماغك.</p>
+            </section>
+            <section class="trap" id="trap">
+              <h2 class="label">Exam Trap</h2>
+              <p dir="auto" data-slot="trap">The common mistake to watch for. Hidden when empty.</p>
+            </section>
+          </div>
+        </div>
+      </article>
+
+      <div class="empty" id="empty-state" hidden>
+        <p>No questions match these filters.</p>
+        <button type="button" class="btn btn--ghost" id="btn-clear-filters">Clear filters</button>
+      </div>
+    </div>
+
+    <!-- End-of-session / exam recap -->
+    <section class="recap question-card" id="view-recap" aria-labelledby="recap-title" hidden>
+      <h1 id="recap-title">Session recap</h1>
+      <p class="recap__score mono"><span id="recap-score">0</span><small>%</small></p>
+      <dl class="stat-row">
+        <div><dt>Correct</dt><dd id="recap-correct">0</dd></div>
+        <div><dt>Wrong</dt><dd id="recap-wrong">0</dd></div>
+        <div><dt>Skipped</dt><dd id="recap-skipped">0</dd></div>
+      </dl>
+      <h2 class="label">Weakest 3 topics</h2>
+      <ol class="topic-list" id="recap-weakest"></ol>
+      <button type="button" class="btn btn--warm btn--block" id="btn-retry-wrong">Retry Wrong Only</button>
+      <button type="button" class="btn btn--ghost btn--block" id="btn-share-site">Share Site Link</button>
+    </section>
+
+    <footer class="credit">From Hazem Adel to y'all with compliments 💋</footer>
+  </main>
+
+  <nav class="bottombar" aria-label="Question navigation">
+    <div class="bottombar__inner">
+      <button type="button" class="btn btn--ghost" id="btn-prev"><svg class="icon"><use href="#i-left"/></svg>Prev</button>
+      <button type="button" class="btn btn--basmaga" id="btn-basmaga" aria-pressed="false" lang="ar">بصمجة</button>
+      <button type="button" class="btn btn--ghost js-flag" id="btn-flag" aria-pressed="false"><svg class="icon"><use href="#i-flag"/></svg>Flag</button>
+      <button type="button" class="btn btn--primary" id="btn-next">Next<svg class="icon"><use href="#i-right"/></svg></button>
+    </div>
+  </nav>
+
+  <!-- Sheets: app.js opens with dialog.showModal(); close buttons work natively -->
+  <dialog class="sheet" id="sheet-filters" aria-labelledby="filters-title">
+    <form method="dialog" class="sheet__head">
+      <h2 id="filters-title">Filters &amp; Mode</h2>
+      <button class="icon-btn" aria-label="Close"><svg class="icon"><use href="#i-cross"/></svg></button>
+    </form>
+    <div class="sheet__body">
+      <fieldset><legend>Mode</legend>
+        <div class="segmented" id="mode-switch">
+          <label><input type="radio" name="mode" value="practice" checked><span>Practice</span></label>
+          <label><input type="radio" name="mode" value="exam"><span>Exam</span></label>
+          <label><input type="radio" name="mode" value="basmaga"><span lang="ar">بصمجة</span></label>
+        </div>
+      </fieldset>
+      <fieldset><legend>Quick set</legend>
+        <div class="chips" id="quick-sets">
+          <button type="button" class="chip" data-set="all" aria-pressed="true">All 178</button>
+          <button type="button" class="chip" data-set="auto" aria-pressed="false">Auto-Graded Only (84)</button>
+          <button type="button" class="chip" data-set="written" aria-pressed="false">Written / KT (94)</button>
+        </div>
+      </fieldset>
+      <fieldset><legend>Topics</legend>
+        <!-- app.js fills: <button class="chip" data-topic="…" aria-pressed="false"> -->
+        <div class="chips" id="topic-chips"></div>
+      </fieldset>
+      <div class="field-row">
+        <label class="field">Type
+          <select id="filter-type">
+            <option value="all">All</option><option value="tf">TF</option><option value="mcq">MCQ</option><option value="short_answer">Short Answer</option><option value="essay">Essay</option><option value="numerical">Numerical</option><option value="multi_part">Multi-Part</option>
+          </select>
+        </label>
+        <label class="field">Status
+          <select id="filter-status">
+            <option value="all">All</option><option value="unanswered">Unanswered</option><option value="correct">Correct</option><option value="wrong">Wrong</option><option value="flagged">Flagged</option><option value="note">Has Note</option>
+          </select>
+        </label>
+      </div>
+      <label class="field">Search
+        <input type="search" id="search-input" dir="auto" placeholder="Words in a question…" autocomplete="off" enterkeyhint="search">
+      </label>
+      <label class="switch">Shuffle questions<input type="checkbox" id="shuffle-questions" role="switch"></label>
+      <label class="switch">Shuffle options<input type="checkbox" id="shuffle-options" role="switch"></label>
+      <div class="reset">
+        <button type="button" class="btn btn--danger btn--block" id="btn-reset">Reset Progress</button>
+        <div class="reset__confirm" id="reset-confirm" hidden>
+          <p>Erase all answers and flags on this device?</p>
+          <button type="button" class="btn btn--ghost" id="btn-reset-cancel">Cancel</button>
+          <button type="button" class="btn btn--danger-solid" id="btn-reset-yes">Yes, erase</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="sheet" id="sheet-stats" aria-labelledby="stats-title">
+    <form method="dialog" class="sheet__head">
+      <h2 id="stats-title">Stats</h2>
+      <button class="icon-btn" aria-label="Close"><svg class="icon"><use href="#i-cross"/></svg></button>
+    </form>
+    <div class="sheet__body">
+      <dl class="stat-row stat-row--grid">
+        <div><dt>Auto-graded accuracy</dt><dd id="stat-accuracy">—</dd></div>
+        <div><dt>Written readiness</dt><dd id="stat-readiness">—</dd></div>
+        <div><dt>Covered</dt><dd><span id="stat-covered">0</span> / <span id="stat-total">178</span></dd></div>
+        <div><dt>Streak</dt><dd id="stat-streak">0</dd></div>
+      </dl>
+      <h3 class="label">Weakest topics</h3>
+      <!-- app.js fills, lowest first:
+           <li><span class="topic-list__name">…</span><span class="topic-list__pct">40%</span>
+               <button class="btn btn--mini" data-drill="…">Drill topic</button></li> -->
+      <ol class="topic-list" id="stat-topics"></ol>
+    </div>
+  </dialog>
+
+  <dialog class="sheet" id="sheet-grid" aria-labelledby="grid-title">
+    <form method="dialog" class="sheet__head">
+      <h2 id="grid-title">Jump to question</h2>
+      <button class="icon-btn" aria-label="Close"><svg class="icon"><use href="#i-cross"/></svg></button>
+    </form>
+    <div class="sheet__body">
+      <ul class="legend">
+        <li data-status="correct">✓ Correct</li><li data-status="wrong">✕ Wrong</li><li data-status="flagged">⚑ Flagged</li><li data-status="unanswered">Unanswered</li>
+      </ul>
+      <!-- app.js fills: <button class="tile" data-id="1" data-status="correct" aria-current="true">1</button> -->
+      <div class="jump-grid" id="jump-grid"></div>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+</div>
+
+<svg class="watermark" aria-hidden="true" width="100%" height="100%">
+  <defs>
+    <pattern id="wm" width="290" height="190" patternUnits="userSpaceOnUse" patternTransform="rotate(-30)">
+      <text x="12" y="96">Hazem Adel • sad_qbank</text>
+    </pattern>
+  </defs>
+  <rect width="100%" height="100%" fill="url(#wm)"/>
+</svg>
+
+<div class="print-notice">
+  <p>Printing is turned off. Study online at<br><a href="https://hazemadel-dev.github.io/sad_qbank/">https://hazemadel-dev.github.io/sad_qbank/</a></p>
+</div>
+
+<noscript><p class="noscript">Turn on JavaScript to load the question bank.</p></noscript>
+</body>
 </html>
