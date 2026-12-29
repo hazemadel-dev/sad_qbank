@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SAD QBank — Test</title>
+    <style>
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        font-family: system-ui, sans-serif;
+        background: #13121e;
+        color: #ffffff;
+        text-align: center;
+        padding: 1rem;
+      }
+      .card {
+        padding: 2rem;
+        border-radius: 16px;
+        background: #1c1a2e;
+        border: 1px solid #2e2a4a;
+        max-width: 420px;
+        width: 100%;
+      }
+      .status {
+        margin-top: 1.5rem;
+        padding: 0.75rem 1rem;
+        border-radius: 10px;
+        background: #1b4b9c;
+        font-size: 0.9rem;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <h1>اختبار بنك أسئلة SAD</h1>
+      <p>لو شايف الصفحة دي على الموبايل، يبقى الرفع اشتغل تمام.</p>
+      <div class="status" id="statusBar">JS: Inactive ✗</div>
+    </div>
+    <script>
+      const proto =
+        location.protocol === "https:"
+          ? "HTTPS (Live Link)"
+          : location.protocol;
+      document.getElementById("statusBar").textContent =
+        `JS: Active ✓ | ${proto}`;
+    </script>
+  </body>
+</html>
